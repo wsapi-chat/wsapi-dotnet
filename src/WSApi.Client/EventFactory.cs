@@ -22,6 +22,8 @@ namespace WSApi.Client
             [EventTypes.LoggedOut] = typeof(SessionLoggedOutEvent),
             [EventTypes.LoginError] = typeof(SessionLoginErrorEvent),
             [EventTypes.InitialSyncFinished] = typeof(SessionInitialSyncFinished),
+            [EventTypes.ConnectionLost] = typeof(SessionConnectionLostEvent),
+            [EventTypes.ConnectionRestored] = typeof(SessionConnectionRestoredEvent),
             [EventTypes.ChatPresence] = typeof(ChatPresenceEvent),
             [EventTypes.ChatSetting] = typeof(ChatSettingEvent),
             [EventTypes.ChatPushName] = typeof(ChatPushNameEvent),
@@ -41,6 +43,13 @@ namespace WSApi.Client
             [EventTypes.Newsletter] = typeof(NewsletterEvent),
         };
 
+        /// <summary>
+        /// Parses a webhook or SSE payload into its typed event. An <c>eventType</c> this version does not
+        /// know returns an <see cref="UnknownEvent"/> with the raw <c>eventData</c>.
+        /// </summary>
+        /// <exception cref="ArgumentException">
+        /// The JSON or the envelope is invalid, or the payload of a known event type is invalid.
+        /// </exception>
         public static BaseEvent ParseEvent(string json)
         {
             if (string.IsNullOrEmpty(json))
@@ -72,7 +81,17 @@ namespace WSApi.Client
                 var eventType = jsonEventType.GetString() ?? throw new ArgumentException("EventType property is null or empty");
 
                 if (!_eventTypes.TryGetValue(eventType, out var targetType))
-                    throw new ArgumentException($"Unknown event type: {eventType}");
+                {
+                    return new UnknownEvent
+                    {
+                        EventId = eventId,
+                        InstanceId = instanceId,
+                        ReceivedAt = receivedAt,
+                        EventType = eventType,
+                        // Clone: the element must outlive the JsonDocument disposed on return.
+                        EventData = jsonEventData.Clone()
+                    };
+                }
 
                 var evt = jsonEventData.Deserialize(targetType) ?? throw new JsonException($"Failed to deserialize {eventType}");
                 var baseEvent = (BaseEvent) evt;

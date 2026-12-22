@@ -199,6 +199,8 @@ if (evt is MessageEvent message)
 }
 ```
 
+The service may deliver the same event more than once, always with the same `EventId`; use it to discard duplicates.
+
 #### b) SSE (Server-Sent Events)
 
 1. **Configure your application** in `Program.cs`:
@@ -234,6 +236,7 @@ app.Run();
 using WSApi.Client;
 using WSApi.Client.Models.Constants;
 using WSApi.Client.Models.Events.Messages;
+using WSApi.Client.Models.Events.Session;
 using WSApi.Client.SSE;
 
 public class SSEClientService : BackgroundService
@@ -280,6 +283,12 @@ public class SSEClientService : BackgroundService
                     var messageEvent = (MessageEvent)evt;
                     _logger.LogInformation("Message received: {Text} From: {From} at {ReceivedAt}", 
                         messageEvent.Text, messageEvent.Sender.Id, messageEvent.ReceivedAt);
+                    break;
+
+                case EventTypes.ConnectionLost:
+                    var lostEvent = (SessionConnectionLostEvent)evt;
+                    _logger.LogWarning("Instance {InstanceId} disconnected since {DisconnectedAt}",
+                        lostEvent.InstanceId, lostEvent.DisconnectedAt);
                     break;
 
                 // Add more event type handlers as needed
@@ -338,6 +347,10 @@ The SDK supports the following event types that you can handle in your applicati
 - `SessionLoggedOutEvent` - When the session is terminated
 - `SessionLoginErrorEvent` - When there's a pairing/authentication error
 - `SessionInitialSyncFinished` - When the initial history synchronization has completed
+- `SessionConnectionLostEvent` - When a paired instance has been disconnected from WhatsApp for 5 minutes in a row (once per outage)
+- `SessionConnectionRestoredEvent` - When the connection is back after a `SessionConnectionLostEvent`. If the instance is unpaired during the outage, you receive `SessionLoggedOutEvent` instead
+
+Session events are always delivered; event filters do not affect them.
 
 **Message Events:**
 - `MessageEvent` - New incoming/outgoing messages
@@ -371,6 +384,30 @@ The SDK supports the following event types that you can handle in your applicati
 - `CallTerminateEvent` - Call termination
 
 You only need to implement handlers for the events relevant to your application. The `EventFactory.ParseEvent()` method automatically deserializes the JSON into the appropriate strongly-typed event object.
+
+#### Unknown Event Types
+
+The service can add event types before you upgrade the SDK. `EventFactory.ParseEvent()` returns those as an `UnknownEvent`, with the complete envelope, the original `EventType` and `EventData` as an uninterpreted `JsonElement`. Acknowledge them (HTTP 200 on a webhook) and ignore or log them:
+
+```csharp
+var evt = EventFactory.ParseEvent(json);
+if (evt is UnknownEvent unknown) // using WSApi.Client.Models.Events;
+{
+    Console.WriteLine($"Unhandled event {unknown.EventType}: {unknown.EventData.GetRawText()}");
+}
+```
+
+Up to 3.2.0 an unknown type threw an `ArgumentException`. Invalid JSON, an invalid envelope or an invalid payload of a known type still throws. If you relied on that exception to detect new types, check for `UnknownEvent` instead.
+
+### 3. Checking the Connection of Your Instances
+
+`Account.ListInstances()` and `Account.GetInstance(id)` return `ConnectionStatus` and `ConnectionStatusSince`. `Status` tells whether the instance is paired; `ConnectionStatus` tells whether it is connected: `connected`, `disconnected` or `unknown` (it could not be checked); see `ConnectionStatuses`. It is `null` when the instance is not paired, has not been checked yet, or the service does not return the field. `ConnectionStatusSince` is accurate to about one minute. Treat any other value as unknown.
+
+```csharp
+var instance = await client.Account.GetInstance("<instance-id>");
+if (instance.ConnectionStatus == ConnectionStatuses.Disconnected)
+    Console.WriteLine($"{instance.Name} disconnected since {instance.ConnectionStatusSince}");
+```
 
 ## Scope
 

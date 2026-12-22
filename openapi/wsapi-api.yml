@@ -5009,6 +5009,20 @@ components:
           type: boolean
         hasApiKey:
           type: boolean
+        connectionStatus:
+          type: string
+          nullable: true
+          description: >-
+            Whether the instance is connected to WhatsApp (`status` tells whether it is
+            paired). Known values: `connected`, `disconnected` and `unknown` (it could not
+            be checked). Null when the instance is not paired or has not been checked yet.
+        connectionStatusSince:
+          type: string
+          format: date-time
+          nullable: true
+          description: >-
+            When the current `connectionStatus` was detected, accurate to about one minute.
+            Null when `connectionStatus` is null.
 
     AccountInstanceDetail:
       type: object
@@ -5027,6 +5041,20 @@ components:
         created:
           type: string
           format: date-time
+        connectionStatus:
+          type: string
+          nullable: true
+          description: >-
+            Whether the instance is connected to WhatsApp (`status` tells whether it is
+            paired). Known values: `connected`, `disconnected` and `unknown` (it could not
+            be checked). Null when the instance is not paired or has not been checked yet.
+        connectionStatusSince:
+          type: string
+          format: date-time
+          nullable: true
+          description: >-
+            When the current `connectionStatus` was detected, accurate to about one minute.
+            Null when `connectionStatus` is null.
 
     AccountInstanceSettings:
       type: object
