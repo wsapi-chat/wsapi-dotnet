@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.3.0] - 2026-12-22
+
+### Added
+- Events `SessionConnectionLostEvent` (`connection_lost`) and `SessionConnectionRestoredEvent` (`connection_restored`), with constants `EventTypes.ConnectionLost` and `EventTypes.ConnectionRestored`. They are always delivered, regardless of event filters.
+- `UnknownEvent`, with the complete envelope, the original `EventType` and `EventData` as a raw `JsonElement`.
+- `ConnectionStatus` and `ConnectionStatusSince` on `AccountInstance` and `AccountInstanceDetail` (both optional), and constants `ConnectionStatuses`.
+
+### Changed
+- **Behavior change:** `EventFactory.ParseEvent` returns an `UnknownEvent` when it does not know the `eventType`. It used to throw an `ArgumentException`, so a webhook answered with an error whenever the service added an event. Invalid JSON, an invalid envelope or an invalid payload of a known type still throws. Existing code keeps compiling; if you caught that exception to detect new types, check for `UnknownEvent` instead.
+- `openapi/wsapi-events.yml` and `openapi/wsapi-api.yml` updated with the new events and fields.
+
 ## [3.2.0] - 2026-11-25
 
 ### Added

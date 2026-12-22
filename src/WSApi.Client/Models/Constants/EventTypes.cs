@@ -8,6 +8,9 @@ public class EventTypes
     
     public const string InitialSyncFinished ="initial_sync_finished";
 
+    public const string ConnectionLost = "connection_lost";
+    public const string ConnectionRestored = "connection_restored";
+
     public const string ChatPresence = "chat_presence";
     public const string ChatSetting = "chat_setting";
     

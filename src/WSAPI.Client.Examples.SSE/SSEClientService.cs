@@ -1,6 +1,8 @@
 ﻿using WSApi.Client;
 using WSApi.Client.Models.Constants;
+using WSApi.Client.Models.Events;
 using WSApi.Client.Models.Events.Messages;
+using WSApi.Client.Models.Events.Session;
 using WSApi.Client.SSE;
 
 namespace WSAPI.Client.Examples.SSE;
@@ -50,7 +52,23 @@ public class SSEClientService : BackgroundService
                     _logger.LogInformation("Message received: {Text} From: {From} at {ReceivedAt}", messageEvent.Text, messageEvent.Sender.Id, messageEvent.ReceivedAt);
                     break;
 
+                case EventTypes.ConnectionLost:
+                    var lostEvent = (SessionConnectionLostEvent)evt;
+                    _logger.LogWarning("Instance {InstanceId} disconnected since {DisconnectedAt}", lostEvent.InstanceId, lostEvent.DisconnectedAt);
+                    break;
+
+                case EventTypes.ConnectionRestored:
+                    var restoredEvent = (SessionConnectionRestoredEvent)evt;
+                    _logger.LogInformation("Instance {InstanceId} connected again at {ConnectedAt}", restoredEvent.InstanceId, restoredEvent.ConnectedAt);
+                    break;
+
                 // Add more event type handlers as needed
+
+                default:
+                    // Event types this SDK version does not know arrive as UnknownEvent
+                    if (evt is UnknownEvent unknownEvent)
+                        _logger.LogInformation("Unknown event type received: {EventType}", unknownEvent.EventType);
+                    break;
             }
         }
         catch (Exception ex)
