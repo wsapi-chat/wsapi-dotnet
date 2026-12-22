@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `ConnectionStatus` and `ConnectionStatusSince` on `AccountInstance` and `AccountInstanceDetail` (both optional), and constants `ConnectionStatuses`.
 
 ### Changed
-- **Behavior change:** `EventFactory.ParseEvent` returns an `UnknownEvent` when it does not know the `eventType`. It used to throw an `ArgumentException`, so a webhook answered with an error whenever the service added an event. Invalid JSON, an invalid envelope or an invalid payload of a known type still throws. Existing code keeps compiling; if you caught that exception to detect new types, check for `UnknownEvent` instead.
+- **Behavior change:** `EventFactory.ParseEvent` returns an `UnknownEvent` when it does not know the `eventType`. It used to throw an `ArgumentException`, so a webhook answered with an error whenever the service added an event. Invalid JSON, an invalid envelope or an invalid payload of a known type still throws the same exceptions as before (`ArgumentException`, or `FormatException` / `InvalidOperationException` for some invalid envelopes). Existing code keeps compiling; if you caught the exception to detect new types, check for `UnknownEvent` instead.
 - `openapi/wsapi-events.yml` and `openapi/wsapi-api.yml` updated with the new events and fields.
 
 ### Fixed

@@ -48,7 +48,12 @@ namespace WSApi.Client
         /// know returns an <see cref="UnknownEvent"/> with the raw <c>eventData</c>.
         /// </summary>
         /// <exception cref="ArgumentException">
-        /// The JSON or the envelope is invalid, or the payload of a known event type is invalid.
+        /// The JSON is empty or malformed, an envelope property is missing or a null string, or the payload of
+        /// a known event type is invalid.
+        /// </exception>
+        /// <exception cref="FormatException"><c>receivedAt</c> is a string but not a valid date.</exception>
+        /// <exception cref="InvalidOperationException">
+        /// The JSON root is not an object, or an envelope property has an unexpected JSON type.
         /// </exception>
         public static BaseEvent ParseEvent(string json)
         {

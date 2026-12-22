@@ -397,7 +397,7 @@ if (evt is UnknownEvent unknown) // using WSApi.Client.Models.Events;
 }
 ```
 
-Up to 3.2.0 an unknown type threw an `ArgumentException`. Invalid JSON, an invalid envelope or an invalid payload of a known type still throws. If you relied on that exception to detect new types, check for `UnknownEvent` instead.
+Up to 3.2.0 an unknown type threw an `ArgumentException`. Invalid JSON, an invalid envelope or an invalid payload of a known type still throws the same exceptions as before (`ArgumentException`, or `FormatException` / `InvalidOperationException` for some invalid envelopes). If you relied on the exception to detect new types, check for `UnknownEvent` instead.
 
 ### 3. Checking the Connection of Your Instances
 
