@@ -96,6 +96,18 @@ public class ConnectionEventTests
     public void InvalidJsonStillThrows() =>
         Assert.Throws<ArgumentException>(() => EventFactory.ParseEvent("{"));
 
+    [Theory]
+    [InlineData("\"evt_1\"", "5", typeof(InvalidOperationException))]
+    [InlineData("\"evt_1\"", "null", typeof(ArgumentException))]
+    [InlineData("\"2026-12-22T16:08:00Z\"", "\"not a date\"", typeof(FormatException))]
+    [InlineData("\"2026-12-22T16:08:00Z\"", "5", typeof(InvalidOperationException))]
+    public void InvalidEnvelopeValuesKeepTheirExceptions(string value, string replacement, Type expected) =>
+        Assert.Throws(expected, () => EventFactory.ParseEvent(Envelope("brand_new_event", "{}").Replace(value, replacement)));
+
+    [Fact]
+    public void NonObjectRootKeepsItsException() =>
+        Assert.Throws<InvalidOperationException>(() => EventFactory.ParseEvent("[]"));
+
     [Fact]
     public async Task SseDeliversConnectionAndUnknownEvents()
     {
