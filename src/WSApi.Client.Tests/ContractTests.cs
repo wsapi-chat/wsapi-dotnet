@@ -6,6 +6,7 @@ using WSApi.Client.Models.Constants;
 using WSApi.Client.Models.Entities.Groups;
 using WSApi.Client.Models.Entities.Session;
 using WSApi.Client.Models.Entities.Users;
+using WSApi.Client.Models.Events.Chats;
 using WSApi.Client.Models.Events.Messages;
 using WSApi.Client.Models.Requests.Communities;
 using WSApi.Client.Models.Requests.Contacts;
@@ -279,6 +280,17 @@ public class ContractTests
         Assert.True(user.IsVerified);
         Assert.Equal("Acme", user.VerifiedName);
         Assert.Null(JsonSerializer.Deserialize<UserInfo>("{\"id\":\"u\"}")!.VerifiedName);
+    }
+
+    [Fact]
+    public void ChatMuteReadsMuteEndTime()
+    {
+        var evt = Assert.IsType<ChatSettingEvent>(EventFactory.ParseEvent("""
+            {"eventId":"e","instanceId":"i","receivedAt":"2025-05-19T00:51:44Z","eventType":"chat_setting",
+             "eventData":{"id":"c","settingType":"mute","mute":{"isMuted":true,"muteEndTime":"2025-05-20T00:51:44Z"}}}
+            """));
+        Assert.True(evt.Mute!.IsMuted);
+        Assert.Equal(new DateTime(2025, 5, 20, 0, 51, 44, DateTimeKind.Utc), evt.Mute.MutedEndTime);
     }
 
     [Theory]
